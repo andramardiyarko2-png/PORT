@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PORT</title>
+  <meta name="theme-color" content="#1f3b6e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="PORT">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: radial-gradient(circle at 50% 40%, #ffffff 0%, #eef2f6 55%, #dfe6ee 100%);
+      color: #1f3b6e;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .logo { width: min(78vw, 340px); height: auto; border-radius: 28px; box-shadow: 0 10px 30px rgba(31,59,110,0.18); display: block; margin: 0 auto 28px; }
+    button {
+      background: linear-gradient(180deg, #2f8fe8, #1f3b6e);
+      color: #fff;
+      border: none;
+      padding: 18px 48px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(31,59,110,0.3);
+      transition: transform 0.1s;
+    }
+    button:active { transform: scale(0.95); }
+    #installBtn {
+      display: none;
+      margin: 14px auto 0;
+      background: transparent;
+      color: #1f3b6e;
+      border: 2px solid #2f8fe8;
+      box-shadow: none;
+      padding: 14px 36px;
+      font-size: 15px;
+    }
+    .hint { margin: 40px auto 0; font-size: 12px; color: #6b7a90; max-width: 260px; line-height: 1.6; }
+    .hint b { color: #1f3b6e; }
+  </style>
+</head>
+<body>
+  <div>
+    <img class="logo" src="icon-512.png" alt="PORT - Penilaian Operator Report">
+    <button id="openBtn">MASUK APLIKASI</button><br>
+    <button id="installBtn">📲 PASANG DI HP</button>
+    <div class="hint" id="hint">
+      Untuk install di HP:<br>
+      Menu browser (⋮) → <b>Tambahkan ke layar utama</b>
+    </div>
+  </div>
+  <script>
+    const APP_URL = "https://script.google.com/macros/s/AKfycbw48u92uEmK4TfPPILz147pRF2iqgKhvtINMXnjv_AclAwoY-_Hxvpjh7LXSY-Xqk8gIQ/exec";
+    document.getElementById('openBtn').onclick = () => { window.location.href = APP_URL; };
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      setTimeout(() => window.location.href = APP_URL, 600);
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferredPrompt = e; installBtn.style.display = 'inline-block';
+    });
+    installBtn.onclick = async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt(); await deferredPrompt.userChoice;
+      deferredPrompt = null; installBtn.style.display = 'none';
+    };
+    window.addEventListener('appinstalled', () => { installBtn.style.display = 'none'; });
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      document.getElementById('hint').innerHTML =
+        'Untuk install di iPhone (pakai Safari):<br>Tekan tombol <b>Bagikan</b> (□↑) → <b>Tambah ke Layar Utama</b>';
+    }
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+  </script>
+</body>
+</html>
